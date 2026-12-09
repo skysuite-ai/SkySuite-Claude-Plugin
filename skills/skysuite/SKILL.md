@@ -16,13 +16,11 @@ SkySuite holds the company's deals, contacts, meetings, to-dos and saved knowled
 
 - A fact about the company, a person or a past decision: call `search_memory` before answering.
 - How this company does a piece of work: call `list_skills`, then `open_skill` on the one that fits, and follow it.
-- The pipeline: `list_pipeline`. One deal: `search_deals`, then `get_deal` (people, meetings, to-dos, facts).
-- To-dos: `list_todos`, `create_todo`, `update_todo`.
-- Calls and emails already logged: `search_meetings`; log a new one with `log_activity`.
-- Something the user asks you to remember: `save_memory`, or `add_deal_fact` with its source when it is about one deal.
+- Deals, people, meetings and to-dos: use the SkySuite tools `get_started` named for this connection; the set differs by company.
+- Something the user asks you to remember: `save_memory`.
 
 Nothing found in SkySuite means it is not recorded yet, not that it never happened. Say so plainly.
 
 ## If SkySuite is not connected
 
-If the SkySuite tools are not available in this chat, tell the user to turn on the SkySuite connector (Customize > Connectors) and sign in with their SkySuite account.
+If no SkySuite tool at all is available in this chat (not even `get_started`), tell the user to turn on the SkySuite connector (Customize > Connectors) and sign in with their SkySuite account.
