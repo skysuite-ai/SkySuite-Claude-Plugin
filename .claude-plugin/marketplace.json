@@ -1,0 +1,15 @@
+{
+  "name": "skysuite",
+  "owner": {
+    "name": "SkySuite",
+    "url": "https://skysuite.ai"
+  },
+  "plugins": [
+    {
+      "name": "skysuite",
+      "source": "./",
+      "description": "SkySuite for commercial real estate teams: pipeline, deals, contacts, meetings, to-dos and your company's own skills, inside Claude."
+    }
+  ],
+  "description": "SkySuite's plugin for Claude."
+}
