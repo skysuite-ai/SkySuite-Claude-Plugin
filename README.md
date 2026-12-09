@@ -10,7 +10,7 @@ The plugin holds no key or password. Each person signs in with their own SkySuit
 ## Install
 
 - **Claude (web, desktop, mobile):** Customize > Plugins, find SkySuite, and add it. Then connect the SkySuite connector and sign in.
-- **Claude Code:** `/plugin marketplace add skysuite-ai/claude-plugin`, then `/plugin install skysuite@skysuite`.
+- **Claude Code:** `/plugin marketplace add skysuite-ai/SkySuite-Claude-Plugin`, then `/plugin install skysuite@skysuite`.
 
 ## Support
 
