@@ -1,7 +1,7 @@
 {
   "name": "skysuite",
   "displayName": "SkySuite",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "SkySuite for commercial real estate teams: your pipeline, deals, contacts, meetings, to-dos and your company's own ways of working, inside Claude. Connects the SkySuite connector and loads your company's skills live from SkySuite.",
   "author": {
     "name": "SkySuite",
