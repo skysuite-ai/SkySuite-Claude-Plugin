@@ -9,7 +9,7 @@ SkySuite holds the company's deals, contacts, meetings, to-dos and saved knowled
 
 ## Start of a chat
 
-1. Call `get_started` once. It returns this company's rules, its agents, its skills and workflows, and when each is useful.
+1. If this company's rules are not already in the chat (SkySuite sends them when it connects), call `get_started` once. It returns the rules, the company's agents, its skills and workflows, and when each is useful.
 2. Follow the company rules it returns for the rest of the chat.
 
 ## While working
