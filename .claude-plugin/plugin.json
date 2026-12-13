@@ -1,7 +1,7 @@
 {
   "name": "skysuite",
   "displayName": "SkySuite",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "SkySuite for commercial real estate teams: your pipeline, deals, contacts, meetings, to-dos and your company's own ways of working, inside Claude. Connects the SkySuite connector.",
   "author": {
     "name": "SkySuite",
@@ -17,5 +17,9 @@
   ],
   "license": "MIT",
   "privacyPolicyUrl": "https://skysuite.ai/privacy",
-  "icon": ".claude-plugin/icon.png"
+  "icon": ".claude-plugin/icon.png",
+  "supportUrl": "https://skysuite.ai",
+  "repository": "https://github.com/skysuite-ai/SkySuite-Claude-Plugin",
+  "documentationUrl": "https://skysuite.ai/claude",
+  "termsOfServiceUrl": "https://skysuite.ai/terms"
 }
