@@ -4,7 +4,7 @@ SkySuite is automation software for commercial real estate firms. This plugin br
 
 - **The SkySuite connector**: your pipeline, deals, contacts, meetings, to-dos and saved knowledge, read and updated from Claude.
 - **One skill** that tells Claude when to look things up in SkySuite: deals, people, meetings, to-dos, saved notes and your company's written guides.
-- **In Claude Code only: the SkySuite bar and rule checks** (a small hooks module, described below).
+- **In Claude Code only: the SkySuite bar**, plus optional rule checks and agent suggestions that are off until you turn them on (a small hooks module, described below).
 
 The plugin holds no key or password. Each person signs in with their own SkySuite account the first time Claude uses it, and sees only what their SkySuite account can see.
 
@@ -18,21 +18,23 @@ The plugin holds no key or password. Each person signs in with their own SkySuit
 ## What the hooks module does (Claude Code)
 
 - **Reads your company's skill list at the start of a session.** It calls the connector's `list_skills` tool (and `list_agents`, for the route note below). Nothing from them is added to the prompt. If SkySuite cannot be reached, one pop-up says so, the bar shows why, and later prompts retry in the background with a growing pause (a prompt never waits).
-- **Rule checks before sends, meetings and setup changes.** If your company keeps a rules skill in SkySuite for a kind of work, Claude must open that skill before doing that work in this session:
+- **Rule checks before sends, meetings and setup changes (off unless you set `SKYSUITE_GATES=on`).** They act on other connectors' tools, so they never run unless you ask for them. When on, if your company keeps a rules skill in SkySuite for a kind of work, Claude must open that skill before doing that work in this session:
   - an email or message (Outlook, Microsoft 365, Teams, Slack, LinkedIn: sends, drafts, draft updates, posts) waits for "Email Rules";
   - creating, changing or cancelling a meeting waits for "Calendar Rules";
   - a SkySuite setup change made through the SkySuite admin connector waits for "Standing Rules".
 
   A company skill whose name fits the job and ends in "Rules" or "Policy" (for example "Meeting Policy") also counts. A company with no such skill gets no check for that job. When a check stops an action, Claude is told which skill to open; once Claude opens it, the action goes ahead. If SkySuite cannot be reached and the skill was not opened earlier in the session, those actions stay blocked until it connects, because the rules cannot be read (a calendar invite, for example, emails its attendees).
-- **Route note (a suggestion only).** Your company's SkySuite agents are read live from SkySuite (each agent's name, role and the skills it owns). When a prompt you type clearly reads like one agent's work, a short note is added to Claude's context (not shown in the chat) suggesting Claude read that agent's playbook and the skill that fits. A prompt that fits two agents, or none, gets no note; each agent is suggested at most once per session; slash commands get none. No agent or company names are built into the plugin.
+- **Route note (a suggestion only; off unless you set `SKYSUITE_ROUTER=on`).** Your company's SkySuite agents are read live from SkySuite (each agent's name, role and the skills it owns). When a prompt you type clearly reads like one agent's work, a short note is added to Claude's context suggesting Claude read that agent's playbook and the skill that fits. The same note is shown to you word for word as a pop-up, so nothing reaches Claude that you cannot see. It reads: "[SkySuite route note, a suggestion only] This message looks like work for the company's <agent> agent. If it is, open <its playbook> before answering, and work the way it says. If it clearly is not, ignore this note. The person may always choose differently." A prompt that fits two agents, or none, gets no note; each agent is suggested at most once per session; slash commands get none. No agent or company names are built into the plugin.
 - **The SkySuite bar above the prompt.** On the left, buttons that open SkySuite's screen in the chat on that tab: Deals, To-dos and Knowledge (pressing one sends a short request asking Claude to open that screen). On the right, an Activity button showing how full the context is; it opens a summary of what this session did with SkySuite (connection, each rule check and its skill, skills and pages opened, every change, each step).
 - **A small tag** under each SkySuite tool call in the chat, and a pop-up when something is saved or changed in SkySuite.
 - **`/skysuite-status`** prints the same summary as text.
 
-### Off switches
+### Switches
 
-- `SKYSUITE_GATES=off` (an environment variable) lets every checked action through, for example while SkySuite is down. The bar and `/skysuite-status` then say the checks are off.
-- `SKYSUITE_ROUTER=off` turns the route note off.
+Both are environment variables and both are off by default.
+
+- `SKYSUITE_GATES=on` turns the rule checks on. Leave it unset (or set it to `off`) to let every action through; the bar and `/skysuite-status` say when the checks are off.
+- `SKYSUITE_ROUTER=on` turns the route note on.
 - To turn the whole hooks module off, disable or uninstall the plugin in `/plugin`.
 
 ## Install

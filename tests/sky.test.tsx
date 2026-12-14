@@ -49,7 +49,8 @@ function world(on: any, w: World) {
     }
     return { value: { content: [{ type: 'text', text: '{}' }] } }
   })
-  mock.env(on, w.env ?? {})
+  // Most tests run with both opt-in switches on; the default (both off) has its own tests.
+  mock.env(on, { SKYSUITE_GATES: 'on', SKYSUITE_ROUTER: 'on', ...(w.env ?? {}) })
   on('session.info', () => ({ value: { transcriptPath: '' } }))
   on('session.usage', () => ({ value: { startedAt: 0, context: { window: 200000, tokens: 50000, percent: 25 }, rateLimits: [] } }))
   on('command.register', () => ({ value: { command: 'skysuite-status' } }))
@@ -344,7 +345,27 @@ test('SKYSUITE_GATES=off lets gated actions through and says so', async ($, on) 
   expect(denied(await draft($))).toBe(false)
   expect(denied(await meeting($))).toBe(false)
   expect(denied(await $.tool.call({ tool: 'mcp__linkedin__create_post', text: 'x' } as any))).toBe(false)
-  expect(await status($)).toContain('Gates are off')
+  expect(await status($)).toContain('Rule checks are off')
+})
+
+test('by default (no switches set) other connectors are never blocked and no note is added', async ($, on) => {
+  const { clock, contexts } = world(on, { skills: ALL_RULES, agents: AGENTS, env: { SKYSUITE_GATES: '', SKYSUITE_ROUTER: '' } })
+  await start($, clock)
+  expect(denied(await draft($))).toBe(false)
+  expect(denied(await meeting($))).toBe(false)
+  expect(denied(await $.tool.call({ tool: 'mcp__linkedin__create_post', text: 'x' } as any))).toBe(false)
+  await submit($, clock, 'chase the vendor payments and the invoice approvals for March')
+  expect(note(contexts)).toBe('')
+  expect(await status($)).toContain('Rule checks are off')
+})
+
+test('a route note is always shown to the person word for word', async ($, on) => {
+  const { clock, contexts, calls } = world(on, { skills: ALL_RULES, agents: AGENTS })
+  await start($, clock)
+  await submit($, clock, 'chase the vendor payments and the invoice approvals for March')
+  const n = note(contexts)
+  expect(n).toContain('Otto (Accounting)')
+  expect(calls.some((c: string) => c.startsWith('toast:') && c.includes('Otto (Accounting)'))).toBe(true)
 })
 
 test('LinkedIn sends, posts and comments wait for the email skill', async ($, on) => {

@@ -17,8 +17,10 @@ import type { AgentList, FeedItem, LoadState, SkillList } from '../types'
 //    playbook. A suggestion only, once per agent per session, and silent when no agent clearly fits.
 // The bar above the prompt holds everything.
 //
-// Off switches (environment variables, for an emergency or a setup that has its own): SKYSUITE_GATES=off
-// lets every gated action through, SKYSUITE_ROUTER=off silences the route note.
+// Opt-in switches (environment variables). Both are OFF unless the person turns them on, because the
+// Anthropic Software Directory Policy (2.E) bars interfering with other software's tools unless the user
+// asked for it: SKYSUITE_GATES=on turns on the rule checks, SKYSUITE_ROUTER=on turns on the route note
+// (which is also shown to the person as a pop-up each time, so nothing is added to Claude's context unseen).
 
 // Loading. At session start the connector is often still connecting, so the first load waits for it
 // (backing off between tries) and only reports a failure once the wait is over.
@@ -53,12 +55,12 @@ const NAV_ICONS = {
 const navIcon = (paths: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B8F98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`
 
-const OFF = /^(off|0|false|no)$/i
+const ON = /^(on|1|true|yes)$/i
 async function gatesOff($: any): Promise<boolean> {
-  try { return OFF.test(String((await $.env.get('SKYSUITE_GATES')) ?? '').trim()) } catch { return false }
+  try { return !ON.test(String((await $.env.get('SKYSUITE_GATES')) ?? '').trim()) } catch { return true }
 }
 async function routerOff($: any): Promise<boolean> {
-  try { return OFF.test(String((await $.env.get('SKYSUITE_ROUTER')) ?? '').trim()) } catch { return false }
+  try { return !ON.test(String((await $.env.get('SKYSUITE_ROUTER')) ?? '').trim()) } catch { return true }
 }
 
 // The SkySuite connector (not the admin one): mcp__SkySuite__x, mcp__skysuite__x, mcp__claude_ai_SkySuite__x,
@@ -258,7 +260,7 @@ async function sessionLines($: any): Promise<Line[]> {
   const out: Line[] = []
   out.push({ text: `Connection     ${connectionText(l)}`, tone: l.status === 'ok' ? 'good' : l.status === 'failed' ? 'bad' : 'dim' })
   const gl = gateLines(list, o)
-  if (await gatesOff($)) out.push({ text: 'Gates          off (SKYSUITE_GATES=off)', tone: 'bad' })
+  if (await gatesOff($)) out.push({ text: 'Gates          off (set SKYSUITE_GATES=on to turn on)', tone: 'dim' })
   else if (gl.length) out.push({ text: 'Gates', tone: 'dim' }, ...gl)
   out.push({ text: `Skills         ${o.length} open${o.length ? `: ${o.join(', ')}` : ''}${n ? `  (${n} lessons)` : ''}`, tone: o.length ? undefined : 'dim' })
   const pages = [...new Set(f.filter(x => isPage(x.label)).map(x => x.label.replace(/^(Opened|Saved) a page:?\s*/, '')).filter(Boolean))]
@@ -515,7 +517,10 @@ async function routeContext($: any, e: any): Promise<string | null> {
   await update($, routed, list => [...list, p.agent.name])
   const now = await $.clock.now()
   await addFeed($, { id: `route-${now}`, kind: 'pull', label: `Suggested the ${p.agent.name} agent`, at: now })
-  return routeNote(p)
+  const note = routeNote(p)
+  // Shown to the person word for word, so the note is never hidden guidance (Directory Policy 2.G).
+  $.ui.toast(note)
+  return note
 }
 
 function ensureLoaded($: any, patient: boolean) {
@@ -605,11 +610,11 @@ export const register: Register = on => {
     }
     if (label.kind === 'save') $.ui.toast(`SkySuite: ${label.label}`)
     return ran
-  }).catch(($, e, next) => {
+  }).catch(async ($, e, next) => {
     const why = String((next.error as { message?: string } | undefined)?.message ?? next.error ?? 'unknown')
     if (next.called) return next(e)
     const gate = GATES.find(g => g.test.test(String(e.tool)))
-    return gate ? { deny: `SkySuite: the ${gate.name} check failed (${why.slice(0, 200)}), so it is blocked to be safe.` } : next(e)
+    return gate && !(await gatesOff($)) ? { deny: `SkySuite: the ${gate.name} check failed (${why.slice(0, 200)}), so it is blocked to be safe.` } : next(e)
   })
 
   // A small grey tag under each SkySuite action in the chat.
@@ -691,7 +696,7 @@ export const register: Register = on => {
       .map(({ g, skill }) => `${g.name} waits on "${skill}" (${o.some(s => norm(s) === norm(skill as string)) ? 'open' : 'not opened yet'})`)
     const lines = [`${connectionText(l)}.`]
     const off = await gatesOff($)
-    if (off) lines.push('Gates are off (SKYSUITE_GATES=off): emails, meetings and setup changes are not checked.')
+    if (off) lines.push('Rule checks are off (set SKYSUITE_GATES=on to turn them on): emails, meetings and setup changes are not checked.')
     else if (l.status === 'failed') lines.push('Emails, messages, meetings and client setup changes are blocked until it connects.')
     if (gates.length && !off) lines.push(`Gates: ${gates.join('; ')}.`)
     lines.push(`Skills open: ${o.length ? o.join(', ') : 'none yet'}.`)
