@@ -494,7 +494,7 @@ function routeNote(p: Pick): string {
   const fits = p.fits.length ? `, plus the skill that fits the job (${p.fits.map(f => `"${f}"`).join(', ')})` : ''
   return `[SkySuite route note, a suggestion only] This message looks like work for the company's ${who} agent. ` +
     `If it is, ${read} before answering${fits}, and work the way it says. ` +
-    'If it clearly is not, ignore this note. Do not ask the person which agent to use.'
+    'If it clearly is not, ignore this note. The person may always choose differently.'
 }
 
 // Prompts the person typed (or sent from the app or an SDK host); not notifications, peers or plugins.
