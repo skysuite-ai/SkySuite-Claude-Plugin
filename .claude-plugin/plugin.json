@@ -1,8 +1,8 @@
 {
   "name": "skysuite",
   "displayName": "SkySuite",
-  "version": "1.0.4",
-  "description": "SkySuite for commercial real estate teams: your pipeline, deals, contacts, meetings, to-dos and your company's own ways of working, inside Claude. Connects the SkySuite connector.",
+  "version": "1.1.0",
+  "description": "SkySuite for commercial real estate teams: your pipeline, deals, contacts, meetings, to-dos and your company's own ways of working, inside Claude. Connects the SkySuite connector and, in Claude Code, adds a SkySuite bar above the prompt and checks your company's rules before emails, meetings and setup changes.",
   "author": {
     "name": "SkySuite",
     "url": "https://skysuite.ai"
@@ -21,5 +21,6 @@
   "supportUrl": "https://skysuite.ai",
   "repository": "https://github.com/skysuite-ai/SkySuite-Claude-Plugin",
   "documentationUrl": "https://skysuite.ai/claude",
-  "termsOfServiceUrl": "https://skysuite.ai/terms"
+  "termsOfServiceUrl": "https://skysuite.ai/terms",
+  "types": "./types/index.d.ts"
 }
