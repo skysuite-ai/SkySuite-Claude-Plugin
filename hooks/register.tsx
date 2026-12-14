@@ -406,7 +406,7 @@ async function loadSkills($: any, patient: boolean) {
     failures = 0
     nextRetryAt = 0
     toldFailure = false
-    void loadAgents($)
+    if (!(await routerOff($))) void loadAgents($)
     return
   }
 
@@ -419,7 +419,9 @@ async function loadSkills($: any, patient: boolean) {
   if (!toldFailure) {
     toldFailure = true
     await addFeed($, { id: `load-${now}`, kind: 'block', label: `SkySuite not reachable: ${error}`, at: now })
-    $.ui.toast('SkySuite is not reachable: emails, messages, meetings and client setup changes stay blocked until it connects. See the SkySuite bar.')
+    $.ui.toast((await gatesOff($))
+      ? 'SkySuite is not reachable yet. See the SkySuite bar.'
+      : 'SkySuite is not reachable: emails, messages, meetings and client setup changes stay blocked until it connects. See the SkySuite bar.')
   }
 }
 
@@ -488,7 +490,11 @@ function pickAgent(prompt: string, list: AgentList['list']): Pick | null {
   return { agent: top.a, persona, fits: top.fits.filter(f => f !== persona).slice(0, 3) }
 }
 
-function routeNote(p: Pick): string {
+// Agent names, roles and skill names come from the company's SkySuite: one line each, capped.
+const clean = (t: string, max = 80) => String(t ?? '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max)
+
+function routeNote(raw: Pick): string {
+  const p = { agent: { ...raw.agent, name: clean(raw.agent.name, 40), role: clean(raw.agent.role ?? '', 40) }, persona: raw.persona ? clean(raw.persona) : null, fits: raw.fits.map(f => clean(f)) }
   const who = p.agent.role ? `${p.agent.name} (${p.agent.role})` : p.agent.name
   const read = p.persona
     ? `open_skill "${p.persona}" in SkySuite`
@@ -500,7 +506,7 @@ function routeNote(p: Pick): string {
 }
 
 // Prompts the person typed (or sent from the app or an SDK host); not notifications, peers or plugins.
-const PERSON = new Set(['composer', 'bridge', 'sdk'])
+const PERSON = new Set(['composer', 'bridge'])
 
 async function routeContext($: any, e: any): Promise<string | null> {
   if (e.command || e.isMeta) return null
@@ -516,8 +522,9 @@ async function routeContext($: any, e: any): Promise<string | null> {
   if (done.some(n => norm(n) === norm(p.agent.name))) return null
   await update($, routed, list => [...list, p.agent.name])
   const now = await $.clock.now()
-  await addFeed($, { id: `route-${now}`, kind: 'pull', label: `Suggested the ${p.agent.name} agent`, at: now })
   const note = routeNote(p)
+  // Kept in the Activity list in full, so the person can read every note Claude was given.
+  await addFeed($, { id: `route-${now}`, kind: 'pull', label: `Note to Claude: ${note}`, at: now })
   // Shown to the person word for word, so the note is never hidden guidance (Directory Policy 2.G).
   $.ui.toast(note)
   return note
@@ -538,7 +545,7 @@ export const register: Register = on => {
   })
 
   // After a failure, a prompt starts a retry in the background once the back-off is over. It never waits.
-  // A prompt that reads like one agent's work gets a route note beside it (never shown to the person).
+  // With SKYSUITE_ROUTER=on, a prompt that reads like one agent's work gets a route note beside it, also shown to the person.
   on('prompt.submit', async ($, e, next) => {
     const l = await read($, load)
     if (l.status === 'failed' && !loading && (await $.clock.now()) >= nextRetryAt) void ensureLoaded($, false)
