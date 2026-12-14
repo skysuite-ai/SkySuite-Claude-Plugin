@@ -97,7 +97,7 @@ const denied = (r: any) => typeof r?.deny === 'string'
 
 const ALL_RULES = ['Email Rules', 'Calendar Rules', 'Standing Rules']
 
-// The point of 1.3.0: SkySuite sends the start pack itself, so the plugin adds nothing to the prompt.
+// SkySuite sends the start pack itself, so the plugin adds nothing to the prompt.
 test('puts nothing in the prompt and never reads memory or the guide', async ($, on) => {
   const { calls, clock } = world(on, { skills: ALL_RULES })
   await start($, clock)
